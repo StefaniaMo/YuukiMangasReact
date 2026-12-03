@@ -6,6 +6,8 @@ import ItemDetailContainer from "./components/products/ItemDetailContainer";
 import Publicar from "./components/vender/Publicar";
 import Carrito from "./pages/Carrito";
 import Cupon from "./components/Cupon";
+import Login from "./pages/Login";
+import Registro from "./pages/Registro";
 
 const Contacto = () => (
   <h2 style={{ padding: "2rem 0", color: "#A66946" }}>Página de Contacto</h2>
@@ -35,6 +37,8 @@ function App() {
         <Route path="/vender" element={<Publicar />} />
         <Route path="/carrito" element={<Carrito />} />
         <Route path="/cupones" element={<Cupon />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/registro" element={<Registro />} />
         <Route path="/contacto" element={<Contacto />} />
       </Routes>
     </Layout>
