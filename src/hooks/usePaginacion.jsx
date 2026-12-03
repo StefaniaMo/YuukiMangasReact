@@ -66,7 +66,11 @@ export const usePaginacion = ({
 
         if (paginaActual === 1) {
           // Primera página: desde el inicio
-          q = query(colRef, orderBy(campoOrden, direccionOrden), limit(tamanoPagina));
+          q = query(
+            colRef,
+            orderBy(campoOrden, direccionOrden),
+            limit(tamanoPagina),
+          );
         } else {
           // Páginas posteriores: buscar cursor anterior
           let cursor = ultimosDocs[paginaActual - 1];
@@ -81,7 +85,11 @@ export const usePaginacion = ({
                     startAfter(tempCursor),
                     limit(tamanoPagina)
                   )
-                : query(colRef, orderBy(campoOrden, direccionOrden), limit(tamanoPagina));
+                : query(
+                    colRef,
+                    orderBy(campoOrden, direccionOrden),
+                    limit(tamanoPagina),
+                  );
               const snap = await getDocs(pasoQ);
               tempCursor = snap.docs[snap.docs.length - 1];
             }
@@ -127,6 +135,7 @@ export const usePaginacion = ({
     campoOrden,
     direccionOrden,
     recargarContador,
+    ultimosDocs
   ]);
 
   const irAPagina = (num) => {
