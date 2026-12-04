@@ -8,7 +8,7 @@ import { useAuth } from "../../context/AuthContext";
  * Componente FormProductoContainer
  * Manejador del CRUD de productos (creación y edición) conectado a Firestore ("mangas").
  * Soporta:
- * 1) Subida de archivo binario desde la PC hacia ImgBB (o fallback a Base64 si falla la API).
+ * 1) Procesamiento local de archivo binario desde la PC a Base64 comprimido (<canvas>).
  * 2) Inserción directa de URL/enlace web de la imagen.
  */
 const estadoInicial = {
@@ -19,9 +19,6 @@ const estadoInicial = {
   descripcion: "",
   imagen: "",
 };
-
-// API Key válida para el endpoint de ImgBB
-const IMGBB_API_KEY_DEFAULT = "4bc89d90e5ba2ca799b0f1339650ce18";
 
 const FormProductoContainer = ({ productoAEditar, onProductoAgregado }) => {
   const { user } = useAuth();
@@ -107,45 +104,37 @@ const FormProductoContainer = ({ productoAEditar, onProductoAgregado }) => {
     return Object.keys(nuevosErrores).length === 0;
   };
 
-  // Convierte un archivo local a Data URL Base64 como alternativa segura
-  const convertirABase64 = (file) => {
+  // Redimensiona y comprime un archivo de imagen local a JPEG Base64 usando <canvas>
+  const procesarImagenBase64 = (file) => {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const MAX_WIDTH = 500;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > MAX_WIDTH) {
+            height = Math.round((height * MAX_WIDTH) / width);
+            width = MAX_WIDTH;
+          }
+
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+
+          resolve(canvas.toDataURL("image/jpeg", 0.75));
+        };
+        img.onerror = () => reject(new Error("No se pudo procesar la imagen."));
+        img.src = e.target.result;
+      };
       reader.onerror = (err) => reject(err);
       reader.readAsDataURL(file);
     });
-  };
-
-  const subirImagenImgbb = async (file) => {
-    // Si la variable de entorno es una URL de perfil en vez de una clave alfanumérica, usamos la key por defecto
-    const envKey = import.meta.env.VITE_IMGBB_API_KEY;
-    const esClaveValida =
-      envKey && !envKey.includes("http") && envKey.trim().length >= 20;
-    const apiKey = esClaveValida ? envKey.trim() : IMGBB_API_KEY_DEFAULT;
-
-    const formData = new FormData();
-    formData.append("image", file);
-
-    const respuesta = await fetch(
-      `https://api.imgbb.com/1/upload?key=${apiKey}`,
-      {
-        method: "POST",
-        body: formData,
-      }
-    );
-
-    const datos = await respuesta.json();
-    if (!datos.success) {
-      console.warn(
-        "ImgBB falló:",
-        datos.error?.message,
-        "- Se usará Data URL Base64."
-      );
-      // Fallback: si ImgBB rechaza la imagen o el formato, convertimos a Base64 para no bloquear al usuario
-      return await convertirABase64(file);
-    }
-    return datos.data.url;
   };
 
   const manejarEnvio = async (evento) => {
@@ -158,9 +147,9 @@ const FormProductoContainer = ({ productoAEditar, onProductoAgregado }) => {
     try {
       let urlImagenFinal = datosForm.imagen?.trim() || "";
 
-      // Si el usuario eligió un archivo desde su PC, intentamos subirlo a ImgBB
+      // Si el usuario eligió un archivo nuevo desde su PC, lo procesamos localmente a Base64
       if (imagenFile) {
-        urlImagenFinal = await subirImagenImgbb(imagenFile);
+        urlImagenFinal = await procesarImagenBase64(imagenFile);
       }
 
       const nombreCompletoUsuario = user
@@ -183,7 +172,7 @@ const FormProductoContainer = ({ productoAEditar, onProductoAgregado }) => {
         const docRef = doc(db, COLECCION_PRODUCTOS, productoAEditar.id);
         await updateDoc(docRef, datosAEnviar);
 
-        alert("¡Manga actualizado con éxito en Firestore!");
+        alert("¡Manga actualizado con éxito!");
         if (onProductoAgregado) {
           onProductoAgregado({ id: productoAEditar.id, ...datosAEnviar }, true);
         }
@@ -194,7 +183,7 @@ const FormProductoContainer = ({ productoAEditar, onProductoAgregado }) => {
           datosAEnviar
         );
 
-        alert("¡Manga publicado con éxito en Firestore!");
+        alert("¡Manga publicado con éxito!");
         if (onProductoAgregado) {
           onProductoAgregado({ id: docRef.id, ...datosAEnviar }, false);
         }
