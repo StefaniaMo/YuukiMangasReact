@@ -2,6 +2,7 @@ import { useState } from "react";
 import FormProducto from "./FormProducto";
 import { collection, addDoc, doc, updateDoc } from "firebase/firestore";
 import { db, COLECCION_PRODUCTOS } from "../../firebase/config";
+import { useAuth } from "../../context/AuthContext";
 
 /**
  * Componente FormProductoContainer
@@ -23,6 +24,7 @@ const estadoInicial = {
 const IMGBB_API_KEY_DEFAULT = "4bc89d90e5ba2ca799b0f1339650ce18";
 
 const FormProductoContainer = ({ productoAEditar, onProductoAgregado }) => {
+  const { user } = useAuth();
   const [datosForm, setDatosForm] = useState(() =>
     productoAEditar ? { ...estadoInicial, ...productoAEditar } : estadoInicial
   );
@@ -161,6 +163,10 @@ const FormProductoContainer = ({ productoAEditar, onProductoAgregado }) => {
         urlImagenFinal = await subirImagenImgbb(imagenFile);
       }
 
+      const nombreCompletoUsuario = user
+        ? `${user.nombre || ""} ${user.apellido || ""}`.trim() || user.email
+        : "Anónimo";
+
       const datosAEnviar = {
         nombre: datosForm.nombre.trim(),
         descripcion: datosForm.descripcion.trim(),
@@ -168,6 +174,8 @@ const FormProductoContainer = ({ productoAEditar, onProductoAgregado }) => {
         precio: Number(datosForm.precio),
         stock: Number(datosForm.stock),
         imagen: urlImagenFinal,
+        creadoPor: productoAEditar?.creadoPor || nombreCompletoUsuario,
+        creadoPorUid: productoAEditar?.creadoPorUid || user?.uid || null,
       };
 
       if (productoAEditar) {

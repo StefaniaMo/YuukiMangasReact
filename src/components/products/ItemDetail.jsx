@@ -69,9 +69,17 @@ const ItemDetail = ({ producto }) => {
           )}
 
           {/* Título */}
-          <h2 className="text-2xl sm:text-3xl font-black text-[#2d2623] mb-3 leading-snug">
+          <h2 className="text-2xl sm:text-3xl font-black text-[#2d2623] mb-2 leading-snug">
             {producto.nombre}
           </h2>
+
+          {/* Publicado por */}
+          {producto.creadoPor && (
+            <p className="text-xs text-stone-500 mb-4">
+              Publicado por:{" "}
+              <strong className="text-[#A66946]">{producto.creadoPor}</strong>
+            </p>
+          )}
 
           {/* Sinopsis */}
           <p className="text-stone-600 text-sm leading-relaxed mb-6 whitespace-pre-line">
