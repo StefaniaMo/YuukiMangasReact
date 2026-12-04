@@ -8,6 +8,9 @@ import Carrito from "./pages/Carrito";
 import Cupon from "./components/Cupon";
 import Login from "./pages/Login";
 import Registro from "./pages/Registro";
+import Panel from "./pages/Panel";
+import ScrollToTop from "./components/ScrollToTop";
+import RutaProtegida from "./components/RutaProtegida";
 
 const Contacto = () => (
   <h2 style={{ padding: "2rem 0", color: "#A66946" }}>Página de Contacto</h2>
@@ -16,6 +19,7 @@ const Contacto = () => (
 function App() {
   return (
     <Layout>
+      <ScrollToTop />
       <Routes>
         {/* Ruta Inicio: muestra solo 8 mangas y el botón "Ver todo" */}
         <Route
@@ -39,6 +43,14 @@ function App() {
         <Route path="/cupones" element={<Cupon />} />
         <Route path="/login" element={<Login />} />
         <Route path="/registro" element={<Registro />} />
+        <Route
+          path="/panel"
+          element={
+            <RutaProtegida requiereAdmin>
+              <Panel />
+            </RutaProtegida>
+          }
+        />
         <Route path="/contacto" element={<Contacto />} />
       </Routes>
     </Layout>
