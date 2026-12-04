@@ -15,7 +15,7 @@ import { useCarrito } from "../../context/CarritoContext";
 const Header = () => {
   const { user, logout } = useAuth();
   const { busqueda, setBusqueda } = useSearch();
-  const { itemsEnCarrito } = useCarrito();
+  const { itemsEnCarrito, vaciarCarrito } = useCarrito();
   const totalItems = itemsEnCarrito();
 
   const navigate = useNavigate();
@@ -64,6 +64,14 @@ const Header = () => {
   };
 
   const cerrarMenu = () => setMenuAbierto(false);
+
+  const cerrarSesion = async () => {
+    await logout();
+    vaciarCarrito();
+    setBusqueda("");
+    alert("Sesión finalizada");
+    navigate("/");
+  };
 
   return (
     <header className="sticky top-0 z-50 shadow-sm">
@@ -135,7 +143,7 @@ const Header = () => {
                   <strong>{user.nombre || user.email.split("@")[0]}</strong>
                 </span>
                 <button
-                  onClick={logout}
+                  onClick={cerrarSesion}
                   className="text-red-300 hover:text-red-200 font-semibold underline cursor-pointer"
                 >
                   Cerrar sesión
