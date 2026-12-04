@@ -138,6 +138,14 @@ const Header = () => {
                     Panel Admin
                   </Link>
                 )}
+                {user.rol === "user" && (
+                  <Link
+                    to="/mis-productos"
+                    className="px-2.5 py-0.5 bg-[#BDD9A9] hover:bg-[#a8c991] text-[#2d2623] font-bold rounded transition-colors"
+                  >
+                    Mis Productos
+                  </Link>
+                )}
                 <span className="text-stone-300 hidden sm:inline">
                   Hola,{" "}
                   <strong>{user.nombre || user.email.split("@")[0]}</strong>
