@@ -9,6 +9,7 @@ import Cupon from "./components/Cupon";
 import Login from "./pages/Login";
 import Registro from "./pages/Registro";
 import Panel from "./pages/Panel";
+import MisProductos from "./pages/MisProductos";
 import ScrollToTop from "./components/ScrollToTop";
 import RutaProtegida from "./components/RutaProtegida";
 
@@ -48,6 +49,14 @@ function App() {
           element={
             <RutaProtegida requiereAdmin>
               <Panel />
+            </RutaProtegida>
+          }
+        />
+        <Route
+          path="/mis-productos"
+          element={
+            <RutaProtegida rolRequerido="user">
+              <MisProductos />
             </RutaProtegida>
           }
         />
