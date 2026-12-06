@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import Layout from "./components/layout/Layout";
 import Bienvenida from "./components/Bienvenida";
 import ItemListContainer from "./components/products/ItemListContainer";
@@ -61,6 +61,7 @@ function App() {
           }
         />
         <Route path="/contacto" element={<Contacto />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Layout>
   );
