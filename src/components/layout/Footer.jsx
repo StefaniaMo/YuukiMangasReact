@@ -40,7 +40,7 @@ const Footer = () => {
       {/* 1. Tarjetas del equipo (Directorio con 4 personas) */}
       <Directorio />
 
-      {/* 2. Cuerpo institucional completo en Tailwind */}
+      {/* 2. Cuerpo institucional */}
       <div className="bg-[#2d2623] text-[#F2E8C9] py-12 px-4 border-t-4 border-[#BDD9A9]">
         <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 mb-10 text-sm">
           {/* Información de la empresa */}
@@ -49,12 +49,12 @@ const Footer = () => {
               Sobre YuukiMangas
             </h3>
             <p className="text-stone-300 text-xs leading-relaxed mb-3">
-              Somos tu tienda especializada en mangas, cómics y novelas ligeras.
+              Somos tu tienda de confianza para la compra-venta de mangas y novelas de forma segura.
               Llevamos las mejores historias directo a tu colección con envíos a
               todo el país.
             </p>
             <p className="text-stone-400 text-xs">
-              Pasión por la lectura japonesa y el coleccionismo desde 2024.
+              Pasión por la lectura y la cultura asiática.
             </p>
           </div>
 
@@ -127,7 +127,7 @@ const Footer = () => {
               Suscríbete al Newsletter
             </h3>
             <p className="text-stone-300 text-xs mb-3">
-              Recibe novedades de lanzamientos semanales, promociones y cupones
+              Recibe novedades de nuevos productos, promociones y cupones
               de descuento exclusivos.
             </p>
             <form onSubmit={manejarNewsletter} className="flex flex-col gap-2">
